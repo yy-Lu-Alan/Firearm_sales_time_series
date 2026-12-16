@@ -64,13 +64,31 @@ Maryland approved stricter gun laws in May 2013, with an October 2013 deadline. 
 
 ## Method
 
-**Estimated sales.** $Y_t = 1.1(H_t + L_t) + 2M^*_t$, where $H_t$, $L_t$, and $M^*_t$ are handgun, long-gun, and corrected multiple-firearm background checks. Background checks are a proxy for sales, not a count of completed transactions.
+**Estimated sales.** Background checks are converted to estimated firearm sales as
 
-**Decomposition.** $Y_t = \beta_0 + \beta_1 t + \sum_{m=2}^{12} \gamma_m I(\text{month}(t) = m) + R_t$, with January as the reference month.
+```math
+Y_t = 1.1(H_t + L_t) + 2M^{*}_t
+```
 
-**Forecast.** $\hat{Y}_{180+h} = \hat{D}_{180+h} + \hat{R}_{180+h}$, the deterministic trend-plus-season forecast plus the ARMA(1,1) residual forecast made at $t = 180$, for $h = 1, \dots, 12$.
+where $`H_t`$, $`L_t`$, and $`M^{*}_t`$ are handgun, long-gun, and corrected multiple-firearm background checks. Background checks are a proxy for sales, not a count of completed transactions.
 
-**Benchmark.** $\hat{Y}^{SN}_{180+h} = Y_{168+h}$, the same month one year earlier.
+**Decomposition.** A linear trend and month effects, with January as the reference month:
+
+```math
+Y_t = \beta_0 + \beta_1 t + \sum_{m=2}^{12} \gamma_m I(\text{month}(t) = m) + R_t
+```
+
+**Forecast.** The deterministic trend-plus-season forecast plus the ARMA(1,1) residual forecast, both made at $`t = 180`$ (December 2014):
+
+```math
+\hat{Y}_{180+h} = \hat{D}_{180+h} + \hat{R}_{180+h}, \quad h = 1, \dots, 12
+```
+
+**Benchmark.** The same month one year earlier (seasonal naive):
+
+```math
+\hat{Y}^{SN}_{180+h} = Y_{168+h}
+```
 
 ## Repository structure
 
