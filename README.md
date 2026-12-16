@@ -1,2 +1,108 @@
-# Firearm_sales_time_series
-Forecasting monthly U.S. firearm sales (FBI NICS, 2000–2015) in R: trend + seasonal regression with ARMA errors, residual diagnostics, and out-of-sample comparison against a seasonal naive benchmark
+# Forecasting Monthly U.S. Firearm Sales: Regression with ARMA Errors vs. a Seasonal Naive Benchmark
+
+**Does a trend + seasonality + ARMA model forecast monthly U.S. firearm sales better than simply repeating last year's value?**
+
+Using FBI NICS background-check data (2000–2015), this project removes a linear trend and month effects with regression, models the remaining serial dependence with ARMA, and evaluates 12-month out-of-sample forecasts for 2015 against a same-month (seasonal naive) benchmark.
+
+> Language: **R** (base R only, no extra packages)
+
+![Actual vs. forecasted sales in 2015](Figures/fig7_forecast_2015.png)
+
+---
+
+## Highlights
+
+- **Train/test design:** fit on 2000–2014 (180 months), forecast all 12 months of 2015 from the end of 2014.
+- **Decomposition:** linear trend + 11 month indicators, then ARMA on the residuals.
+- **Model selection:** AR(2), MA(2), and ARMA(1,1) compared by AIC, innovation variance, residual ACF, and Ljung–Box tests.
+- **Key result:** the simple same-month benchmark **beat** the ARMA model on both MAE and RMSE. December 2015 alone accounts for **~86–89%** of the squared forecast error.
+
+## Results
+
+**Candidate models (training residuals)**
+
+| Model | AIC | Innovation variance | Ljung–Box p-value (lag 24, df = 22) | Verdict |
+|---|---|---|---|---|
+| AR(2) | 4575.80 | 6.17 × 10⁹ | 0.391 | Adequate |
+| MA(2) | 4613.95 | 7.63 × 10⁹ | 3.45 × 10⁻¹⁰ | Residual autocorrelation remains |
+| **ARMA(1,1)** | **4574.25** | **6.11 × 10⁹** | **0.403** | **Selected** (lowest AIC) |
+
+Final model: $R_t = 0.7668 R_{t-1} + Z_t + 0.3086 Z_{t-1}$
+
+**2015 out-of-sample forecast accuracy** (estimated firearms per month)
+
+| Method | MAE | RMSE |
+|---|---|---|
+| Trend + seasonal + ARMA(1,1) | 132,368 | 231,181 |
+| **Same-month benchmark** | **108,228** | **199,316** |
+
+The project model overestimates January–October and underestimates November–December. Its linear trend and fixed month effects are estimated over 15 years, while the benchmark keeps the most recent (2014) level. Neither method anticipates the sharp December 2015 spike.
+
+## Exploratory analysis
+
+| Trend and seasonality | Monthly distribution (2000–2014) |
+|---|---|
+| ![Time series](Figures/fig1_us_sales_timeseries.png) | ![Boxplot](Figures/fig2_monthly_boxplot.png) |
+
+- Sales trend upward by about **3,668 firearms per month** after adjusting for month effects.
+- December is about **437,000** higher than January on average, and July is the lowest month.
+- The largest peaks are December 2012 (~2.39M) and December 2015 (~2.35M).
+
+## Residual diagnostics
+
+| Residual ACF / PACF after removing trend and season | ARMA(1,1) residuals |
+|---|---|
+| ![ACF/PACF](Figures/fig4_residual_acf_pacf.png) | ![ARMA residuals](Figures/fig6_arma11_residuals.png) |
+
+The PACF cuts off after lag 2, which motivates the AR-type candidates. After fitting ARMA(1,1), most residuals fluctuate around zero, but **December 2012 remains a large unexplained spike (~550,000 firearms)**. Regular temporal structure is captured; exceptional, event-driven surges are not.
+
+## Case study: Maryland 2013
+
+![Maryland](Figures/fig8_maryland_2012_2014.png)
+
+Maryland approved stricter gun laws in May 2013, with an October 2013 deadline. Estimated sales spiked in September 2013 and then dropped to a lower level in 2014, consistent with buyers purchasing ahead of the deadline. This is a descriptive before/after comparison and does not establish causation; for example, it does not control for seasonality.
+
+## Method
+
+**Estimated sales.** $Y_t = 1.1(H_t + L_t) + 2M^*_t$, where $H_t$, $L_t$, and $M^*_t$ are handgun, long-gun, and corrected multiple-firearm background checks. Background checks are a proxy for sales, not a count of completed transactions.
+
+**Decomposition.** $Y_t = \beta_0 + \beta_1 t + \sum_{m=2}^{12} \gamma_m I(\text{month}(t) = m) + R_t$, with January as the reference month.
+
+**Forecast.** $\hat{Y}_{180+h} = \hat{D}_{180+h} + \hat{R}_{180+h}$, the deterministic trend-plus-season forecast plus the ARMA(1,1) residual forecast made at $t = 180$, for $h = 1, \dots, 12$.
+
+**Benchmark.** $\hat{Y}^{SN}_{180+h} = Y_{168+h}$, the same month one year earlier.
+
+## Repository structure
+
+```
+├── README.md
+├── R/
+│   ├── data.R           # read data, build Y_t, train/test split
+│   ├── eda.R            # time series plot, monthly seasonality
+│   ├── decomposition.R  # trend + month effects, residual ACF/PACF
+│   ├── arma_models.R    # AR(2) / MA(2) / ARMA(1,1), Ljung-Box tests
+│   ├── forecast.R       # 2015 forecasts vs. same-month benchmark
+│   ├── maryland.R       # Maryland 2013 event window
+│   └── run_all.R        # runs the full pipeline
+├── Dataset/
+│   ├── README.md
+│   └── STAT137_Gun_Sales_2000_2015.csv
+└── Figures/             # all figures, generated by the scripts
+```
+
+## How to reproduce
+
+```r
+# from the repository root, in R / RStudio (base R only)
+source("R/run_all.R")
+```
+
+All figures are written to `Figures/`, and tables are printed to the console.
+
+## Limitations and future work
+
+- **Two-stage estimation:** the regression and the ARMA model are fit separately. Estimating a regression with ARMA errors jointly, e.g. `arima(y, order = c(1,0,1), xreg = ...)`, would propagate uncertainty correctly.
+- **Remaining seasonal correlation:** residual ACF still exceeds the bounds at lags 12 and 24, which points to a seasonal ARIMA (SARIMA) specification.
+- **Multiplicative seasonality:** seasonal swings grow with the level of the series, so modeling $\log Y_t$ may fit better.
+- **Evaluation:** a single 12-month test window is small. Rolling-origin evaluation across several years would give more reliable accuracy comparisons.
+- **Event-driven spikes:** the largest errors come from surges such as December 2012 and December 2015 that trend and seasonality cannot predict. Treating these as anomalies, or adding event indicators, is a natural extension.
