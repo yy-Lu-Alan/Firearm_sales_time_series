@@ -14,7 +14,7 @@ Monthly FBI NICS firearm background-check counts, January 2000 – December 2015
 
 Estimated monthly firearm sales are constructed as
 
-$$Y_t = 1.1\,(H_t + L_t) + 2\,M^*_t$$
+$$Y_t = 1.1(H_t + L_t) + 2M^*_t$$
 
 following the method in Aisch & Keller, ["What Happens After Calls for New Gun Restrictions? Sales Go Up"](https://www.nytimes.com/interactive/2015/12/10/us/gun-sales-terrorism-obama-restrictions.html), *The New York Times* (2015, updated 2016). Background checks are a proxy for sales, not a count of completed transactions.
 
