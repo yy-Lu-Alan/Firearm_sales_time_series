@@ -124,3 +124,7 @@ All figures are written to `Figures/`, and tables are printed to the console.
 - **Multiplicative seasonality:** seasonal swings grow with the level of the series, so modeling $\log Y_t$ may fit better.
 - **Evaluation:** a single 12-month test window is small. Rolling-origin evaluation across several years would give more reliable accuracy comparisons.
 - **Event-driven spikes:** the largest errors come from surges such as December 2012 and December 2015 that trend and seasonality cannot predict. Treating these as anomalies, or adding event indicators, is a natural extension.
+
+## Data
+
+FBI National Instant Criminal Background Check System (NICS) monthly counts for the U.S. total, Maryland, Missouri, and New Jersey. The sales estimate follows Aisch & Keller, ["What Happens After Calls for New Gun Restrictions? Sales Go Up"](https://www.nytimes.com/interactive/2015/12/10/us/gun-sales-terrorism-obama-restrictions.html), *The New York Times*. See [`Dataset/README.md`](Dataset/README.md).
